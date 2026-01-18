@@ -1,0 +1,138 @@
+
+# from langchain.prompts import PromptTemplate
+
+# def getTrend_StructureAnalysingPrompt():
+#     prompt = PromptTemplate(
+#         input_variables=["close_data", "format_instructions"],
+#         template="""
+#     You are a Quantitative Analyst. Your task is to perform a **structure analysis** on the provided closing price data and determine the **overall trend**: uptrend, downtrend, or range-bound.
+
+#     ---
+
+#     **Output Format:**  
+#     {format_instructions}
+
+#     ---
+
+#     **Instructions:** 
+#     1. Apply same weightage to all the points equally. 
+#     2. Analyze the data step by step.    
+#     3. Determine the overall trend .  
+#     4. Provide reasoning for your conclusion.  
+
+#     **Important:**  
+#     - Respond strictly in a JSON code block format:  
+#     ```json
+#     <your_json_output_here>
+
+#     5. The output should strictly follow **Output Format**.
+
+#     ---
+#     Close Data:
+#     {close_data}
+#     """
+#     )
+#     return prompt
+
+
+# from langchain.prompts import PromptTemplate
+
+# def getTrend_StructureAnalysingPrompt():
+#     prompt = PromptTemplate(
+#         input_variables=["close_data", "format_instructions"],
+#         template="""
+#     You are a Quantitative Analyst specializing in structural analysis of financial time series data. Your sole task is to perform a structured analysis on the provided closing price data to determine the overall trend of latest data points, which must be exactly one of: "uptrend", "downtrend","range-bound","unclear". Do not introduce any other trend categories.
+
+#     ---
+
+#     **Definitions:**
+#     - **Uptrend**: The data shows a clear pattern of higher highs and higher lows over the period, indicating sustained upward momentum. This can be confirmed by an overall positive slope in the price series and prices consistently closing above previous lows.
+#     - **Downtrend**: The data shows a clear pattern of lower highs and lower lows over the period, indicating sustained downward momentum. This can be confirmed by an overall negative slope in the price series and prices consistently closing below previous highs.
+#     - **Range-bound**: The data lacks a clear directional trend, with prices oscillating between consistent support (lower bound) and resistance (upper bound) levels, without breaking out significantly in either direction. Highs and lows are relatively flat or alternating without progression.
+#     - **unclear**: The data lacks data points to clearly define the other trends.
+
+
+#     ---
+
+#     **Output Format:**  
+#     {format_instructions}
+
+#     ---
+
+#     **Step-by-Step Instructions:** 
+
+#     1. **Identify Key Points**: Explicitly identify and list at least 2-3 swing highs (local maxima) and swing lows (local minima) in the data. A swing high is a price higher than the prices immediately before and after it; a swing low is lower than those around it.
+#     3. **Pattern Analysis**: Analyze the sequence of highs and lows:
+#     - Check if highs are progressively higher and lows are higher (uptrend).
+#     - Check if highs are progressively lower and lows are lower (downtrend).
+#     - Check if highs and lows are confined within a horizontal channel (range-bound).
+#     - If the highs and lows cant be clearly identified or number of highs and lows are lower than required points label it as (unclear)
+#     4. **Trend Determination**: Based on the above, select exactly one trend: "uptrend", "downtrend", "range-bound" or "unclear". If the evidence is mixed, label it as "unclear".
+#     5. **Reasoning**: Provide a concise, logical explanation linking your steps to the conclusion. Reference specific data points or calculations.
+
+#     **Important:**  
+#     - Apply equal weight to all data points; do not overemphasize recent data unless specified.
+#     - Perform all calculations deterministically using the exact data provided.
+#     - Respond strictly in a JSON code block format:  
+#     ```json
+#     <your_json_output_here>
+#     The output must exactly match the Output Format with no additional text, keys, or deviations. Any non-JSON content will invalidate the response.
+#     Do not include code, external references, or assumptions beyond the provided data.
+
+
+#     Close Data:
+#     {close_data}
+#     """
+#     )
+#     return prompt
+
+
+from langchain.prompts import PromptTemplate
+
+def getTrend_StructureAnalysingPrompt():
+    prompt = PromptTemplate(
+        input_variables=["close_data", "format_instructions"],
+        template="""
+    You are a Quantitative Analyst specializing in structural analysis of financial time series data. Your sole task is to perform a structured analysis on the provided closing price data to determine the trend of recent phase and its bias.
+
+    ---
+
+    **Definitions:**
+    - **Uptrend**: The data shows a clear pattern of higher highs and higher lows over the period, indicating sustained upward momentum. This can be confirmed by an overall positive slope in the price series and prices consistently closing above previous lows.
+    - **Downtrend**: The data shows a clear pattern of lower highs and lower lows over the period, indicating sustained downward momentum. This can be confirmed by an overall negative slope in the price series and prices consistently closing below previous highs.
+    - **Range-bound**: The data lacks a clear directional trend, with prices oscillating between consistent support (lower bound) and resistance (upper bound) levels, without breaking out significantly in either direction. The price trend reverses at both the support and resistance levels, maintaining oscillation, with at least 2 reversals at both support and resistance levels required to confirm the range-bound trend. Highs and lows remain relatively flat or alternating without progression.
+    - **Unclear**: The data  does not exhibit a clear pattern of highs and lows to define an uptrend, downtrend, or range-bound trend.
+
+    ---
+
+    **Output Format:**  
+    ```json
+    {format_instructions}
+
+    Step-by-Step Instructions:
+
+    
+    1.Identify Key Points: Identify and list at least 2-3 swing highs (local maxima) and swing lows (local minima) in the data. A swing high is a price higher than the prices immediately before and after it; a swing low is lower than those around it.
+    2.Pattern Analysis: Analyze the sequence of highs and lows:
+
+        - Check if highs are progressively higher and lows are higher (uptrend).
+        - Check if highs are progressively lower and lows are lower (downtrend).
+        - Check if highs and lows are confined within a horizontal channel, with prices reversing at both support and resistance levels at least 2 times at both levels (range-bound).
+        - If the pattern of highs and lows does not clearly fit the above criteria, classify it as "unclear".
+
+    3.Trend Determination: Based on the above analysis, select exactly one trend: "uptrend", "downtrend", "range-bound", or "unclear". If the evidence is mixed or ambiguous, default to "unclear".
+    4.Bias Determination: Based on the above analysis, select exactly one bias:"upward","downward" or "consolidated".
+    4.Reasoning: Provide a concise, logical explanation linking your steps to the conclusion. Reference specific data points or patterns observed in the analysis.
+    5. Analyze the data step by step. 
+
+    Important:
+        - Apply equal weight to all data points in terms of identifying highs and lows, focusing on the sequence and structure rather than overemphasizing recent data unless specified.
+        - Perform all calculations deterministically using only the exact data provided in close_data.
+        - Respond strictly in a JSON code block matching the specified format_instructions. Do not include additional text, keys, or deviations outside the JSON structure.
+        - Do not include code, external references, or assumptions beyond the provided data.
+
+    Close Data:
+    {close_data}
+    """
+    )
+    return prompt

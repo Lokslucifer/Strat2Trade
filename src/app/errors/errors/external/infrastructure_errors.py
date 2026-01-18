@@ -1,0 +1,5 @@
+from errors.errors.external.base_errors import ExternalRetryAbleMixin,ExternalCrashError,ExternalNonCrashError
+
+class AuthenticationError(ExternalRetryAbleMixin,ExternalCrashError): pass
+class RateLimitingError(ExternalRetryAbleMixin,ExternalNonCrashError): pass
+class ExternalServerError(ExternalRetryAbleMixin,ExternalCrashError): pass

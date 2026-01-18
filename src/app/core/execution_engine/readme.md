@@ -1,0 +1,1 @@
+->If any error happens handle the fallback/s and then raise it so it can logged and handled by error manager 
